@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AR Map Scraper</title>
+  <style>
+    :root {
+      --navy: #0b1020;
+      --panel: #ffffff;
+      --canvas: #f4f7fb;
+      --line: #e5e9f2;
+      --text: #192033;
+      --muted: #737b8c;
+      --primary: #5865f2;
+      --primary-dark: #414dc9;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 10px 30px rgba(23, 31, 56, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      min-width: 330px;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      height: 68px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--navy);
+      color: #fff;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6f7bf8, #4e5bd8);
+      box-shadow: 0 8px 18px rgba(88, 101, 242, 0.35);
+    }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 17px; line-height: 1.1; letter-spacing: 0.2px; }
+    .brand p { margin: 4px 0 0; color: #9da6bc; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; }
+    .live-dot { display: flex; align-items: center; gap: 7px; color: #c8cfdf; font-size: 11px; }
+    .live-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16,185,129,.12); }
+
+    .workspace { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+
+    .control-card { padding: 10px; }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    #tabHint { color: var(--muted); font-size: 11px; }
+    #tabHint a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    #message { min-height: 16px; font-size: 11px; color: var(--muted); }
+
+    .actions { display: grid; grid-template-columns: 1fr auto auto auto; gap: 7px; }
+    .button {
+      min-height: 38px; border: 0; border-radius: 9px; padding: 0 12px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      background: var(--primary); color: #fff; font: 700 12px inherit;
+      cursor: pointer; transition: .18s ease; box-shadow: 0 5px 14px rgba(88,101,242,.18);
+    }
+    .button:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .button.stop { background: var(--red); box-shadow: 0 5px 14px rgba(239,68,68,.16); }
+    .button.secondary { background: #eef1f7; color: #545d70; box-shadow: none; }
+    .button.secondary:hover:not(:disabled) { background: #e4e8f1; }
+    .button.icon { width: 38px; padding: 0; font-size: 15px; }
+
+    #progressWrap { height: 5px; background: #edf0f6; border-radius: 999px; overflow: hidden; margin-top: 9px; }
+    #progressBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), #7c85ff); transition: width .25s ease; }
+    #progressBar.indeterminate { width: 35%; animation: slide 1.1s infinite ease-in-out; }
+    @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat { padding: 10px 11px; min-width: 0; }
+    .stat-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
+    .stat-value { margin-top: 4px; font-size: 19px; font-weight: 800; }
+
+    .filter-card { padding: 9px 10px; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .filter-search, .filter-number {
+      width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 8px;
+      background: #fafbfc; color: var(--text); padding: 0 9px; font: 12px inherit; outline: none;
+    }
+    .filter-search:focus, .filter-number:focus, #filenameInput:focus { border-color: #9ca6f8; box-shadow: 0 0 0 3px rgba(88,101,242,.08); }
+    .filter-search { grid-column: 1 / -1; }
+    .filter-number { appearance: textfield; }
+    .chips { margin-top: 8px; display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip {
+      height: 30px; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 999px; padding: 0 9px;
+      background: #fff; color: #626a7b; cursor: pointer; user-select: none;
+    }
+    .chip input { accent-color: var(--primary); }
+
+    .export-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 7px; }
+    #filenameInput {
+      height: 36px; min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+      background: #fff; padding: 0 9px; color: var(--text); outline: none; font: 12px inherit;
+    }
+
+    .results-card { flex: 1; min-height: 220px; display: flex; flex-direction: column; overflow: hidden; }
+    .results-head {
+      height: 42px; padding: 0 10px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    #count { color: var(--muted); font-size: 11px; }
+    .view-label { color: #a0a6b4; font-size: 10px; text-transform: uppercase; letter-spacing: .7px; }
+    .table-wrap { flex: 1; min-height: 170px; overflow: auto; }
+    table { border-collapse: separate; border-spacing: 0; min-width: 100%; }
+    th, td { border-bottom: 1px solid #edf0f5; padding: 9px 10px; text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; z-index: 2; background: #f8fafc; color: #747d90; font-size: 10px; text-transform: uppercase; letter-spacing: .45px; cursor: pointer; }
+    th.sortable::after { content: " ↕"; color: #bdc3cf; }
+    th.sorted-asc::after { content: " ↑"; color: var(--primary); }
+    th.sorted-desc::after { content: " ↓"; color: var(--primary); }
+    td { color: #343c4e; font-size: 12px; }
+    tbody tr:hover td { background: #f9faff; }
+    td a { color: var(--primary); text-decoration: none; font-weight: 700; }
+    td a:hover { text-decoration: underline; }
+    .empty-row td { height: 130px; text-align: center; color: #9aa1af; }
+
+    /* Modern AR Developers shell */
+    :root { --accent: #635bff; --accent-2: #22c55e; --ink: #111827; --surface: #ffffff; --backdrop: #eef2f7; }
+    body { background: radial-gradient(circle at top right, rgba(99,91,255,.12), transparent 34%), var(--backdrop); font-family: Aptos, "Segoe UI", sans-serif; color: var(--ink); }
+    .topbar { height: 76px; background: rgba(12,18,36,.96); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .brand-mark { border-radius: 14px; background: #fff; box-shadow: 0 10px 28px rgba(0,0,0,.24); }
+    .brand h1 { font-size: 18px; }
+    .workspace { gap: 12px; padding: 14px; }
+    .card { border: 1px solid rgba(148,163,184,.22); border-radius: 14px; box-shadow: 0 10px 28px rgba(15,23,42,.07); }
+    .control-card { background: rgba(255,255,255,.92); }
+    .button { border-radius: 10px; font-family: inherit; }
+    .button.primary, #actionButton { background: linear-gradient(135deg, #635bff, #4f46e5); }
+    .stats { gap: 10px; }
+    .stat { position: relative; overflow: hidden; }
+    .stat::after { content:""; position:absolute; width:40px; height:40px; right:-16px; bottom:-18px; border-radius:50%; background:rgba(99,91,255,.12); }
+    .stat-value { color: #4338ca; }
+    .filter-card { background: rgba(255,255,255,.88); }
+    .filter-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:7px; margin-top:8px; }
+    .mini-button { border:1px solid #dfe3ec; background:#fff; color:#596173; border-radius:8px; height:30px; padding:0 9px; cursor:pointer; font:700 11px Aptos,"Segoe UI",sans-serif; }
+    .results-card { min-height: 260px; }
+    #progressWrap { height: 7px; }
+    #progressBar { background: linear-gradient(90deg,#635bff,#22c55e,#f59e0b); background-size: 200% 100%; animation: progressGlow 1.6s linear infinite; }
+    @keyframes progressGlow { to { background-position:-200% 0; } }
+    .top-actions { display:flex; gap:8px; align-items:center; }
+    .icon-button { width:34px; height:34px; border:1px solid rgba(255,255,255,.16); border-radius:9px; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+    .powered { text-align:center; color:#8b93a7; font-size:10px; padding:2px 0 12px; letter-spacing:.3px; }
+    .powered strong { color:#635bff; }
+
+    .welcome { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:24px; background:#0c1224; color:#fff; transition:.35s ease; }
+    .welcome.hidden { opacity:0; visibility:hidden; transform:scale(1.02); }
+    .welcome-inner { width:min(440px,100%); text-align:center; animation:welcomeIn .7s cubic-bezier(.2,.8,.2,1); }
+    @keyframes welcomeIn { from { opacity:0; transform:translateY(18px); } }
+    .welcome-logo { width:104px; height:104px; object-fit:cover; border-radius:24px; background:#fff; box-shadow:0 24px 60px rgba(99,91,255,.34); }
+    .welcome h2 { margin:22px 0 8px; font-size:28px; letter-spacing:-.5px; }
+    .welcome p { color:#adb5ca; line-height:1.55; margin:0 auto 22px; max-width:380px; }
+    .welcome-start { height:46px; border:0; border-radius:12px; padding:0 24px; background:linear-gradient(135deg,#635bff,#8b5cf6); color:#fff; font:800 13px Aptos,"Segoe UI",sans-serif; cursor:pointer; box-shadow:0 14px 32px rgba(99,91,255,.35); }
+    .welcome-loading { display:flex; justify-content:center; gap:6px; margin:18px 0 0; }
+    .welcome-loading i { width:7px; height:7px; border-radius:50%; background:#8b93ff; animation:bounce .8s infinite alternate; }
+    .welcome-loading i:nth-child(2){animation-delay:.15s}.welcome-loading i:nth-child(3){animation-delay:.3s}
+    @keyframes bounce { to { transform:translateY(-8px); opacity:.45; } }
+
+    body.dark { --backdrop:#111827; --ink:#edf2f7; background:#111827; }
+    body.dark .card { background:#1f2937; border-color:#374151; }
+    body.dark .control-card, body.dark .filter-card { background:#1f2937; }
+    body.dark .filter-search, body.dark .filter-number, body.dark #filenameInput, body.dark .chip, body.dark .mini-button { background:#111827; color:#edf2f7; border-color:#374151; }
+    body.dark th { background:#182230; color:#b7c0d1; }
+    body.dark td { color:#dce3ef; }
+    body.dark tbody tr:hover td { background:#263244; }
+    @media (max-width:390px) { .stats{grid-template-columns:repeat(2,1fr)} .actions{grid-template-columns:1fr auto auto} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><img src="logo.webp" alt="AR Map Scraper"></div>
+        <div>
+          <h1>AR Map Scraper</h1>
+          <p>Business intelligence tool</p>
+        </div>
+      </div>
+      <div class="top-actions"><div class="live-dot">Ready</div><button id="themeToggle" class="icon-button" title="Toggle theme" aria-label="Toggle theme">◐</button></div>
+    </header>
+
+    <div class="workspace">
+      <section class="card control-card">
+        <div class="status-row">
+          <div id="tabHint"></div>
+          <div id="message"></div>
+        </div>
+        <div class="actions">
+          <button id="actionButton" class="button" disabled><span>▶</span> Start Scraping</button>
+          <button id="stopButton" class="button stop" hidden>■ Stop</button>
+          <button id="dedupeButton" class="button secondary" disabled title="Remove duplicate listings">Dedupe</button>
+          <button id="clearButton" class="button secondary icon" disabled title="Clear results">⌫</button>
+        </div>
+        <div id="progressWrap" hidden><div id="progressBar"></div></div>
+      </section>
+
+      <section class="stats">
+        <div class="card stat"><div class="stat-label">Businesses</div><div id="statTotal" class="stat-value">0</div></div>
+        <div class="card stat"><div class="stat-label">With phone</div><div id="statPhone" class="stat-value">0</div></div>
+        <div class="card stat"><div class="stat-label">With website</div><div id="statSite" class="stat-value">0</div></div>
+        <div class="card stat"><div class="stat-label">Avg rating</div><div id="statRating" class="stat-value">-</div></div>
+      </section>
+
+      <section class="card filter-card">
+        <div class="filter-grid">
+          <input id="textSearch" class="filter-search" type="search" placeholder="Search name, address, phone or website">
+          <input type="number" id="fRating" class="filter-number" min="0" max="5" step="0.1" placeholder="Minimum rating">
+          <input type="number" id="fReviews" class="filter-number" min="0" step="1" placeholder="Minimum reviews">
+        </div>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" id="fPhone"> Has phone</label>
+          <label class="chip"><input type="checkbox" id="fSite"> Real website</label>
+        </div>
+        <div class="filter-toolbar"><button id="resetFilters" class="mini-button">Reset filters</button></div>
+      </section>
+
+      <section class="export-row">
+        <input type="text" id="filenameInput" placeholder="Automatic file name">
+        <button id="downloadCsvButton" class="button secondary" disabled>CSV</button>
+        <button id="downloadJsonButton" class="button secondary" disabled>JSON</button>
+        <button id="copyButton" class="button secondary" disabled>Copy</button>
+      </section>
+
+      <section class="card results-card">
+        <div class="results-head">
+          <div id="count">No results yet</div>
+          <div class="view-label">Results</div>
+        </div>
+        <div class="table-wrap"><table id="resultsTable"></table></div>
+      </section>
+    </div>
+    <footer class="powered">Powered By: <strong>AR Developers</strong></footer>
+  </main>
+
+  <section id="welcomePage" class="welcome" aria-label="Welcome">
+    <div class="welcome-inner">
+      <img class="welcome-logo" src="logo.webp" alt="AR Map Scraper">
+      <h2>AR Map Scraper</h2>
+      <p>Turn Google Maps search results into structured business leads with powerful filters and flexible exports.</p>
+      <button id="welcomeStart" class="welcome-start">Open Dashboard <span id="welcomeCountdown">(10s)</span></button>
+      <div class="welcome-loading" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <script src="logic.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
