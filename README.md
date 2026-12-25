@@ -11,7 +11,7 @@
 <p align="center"><strong>Powered By: AR Developers</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0--beta-blue" alt="Version 1.0.0 Beta">
+  <img src="https://img.shields.io/badge/version-1.0.0--beta-blue" alt="Version 2.0.0 Beta">
   <img src="https://img.shields.io/badge/Chrome-114%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome 114 or newer">
   <img src="https://img.shields.io/badge/Manifest-V3-brightgreen" alt="Manifest V3">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
@@ -242,4 +242,3 @@ Collecting data from Google Maps may go against Google's terms of service. Phone
 ## 🙌 Attribution
 
 Powered By: **AR Developers**
-"# AR-Map-Scraper" 
