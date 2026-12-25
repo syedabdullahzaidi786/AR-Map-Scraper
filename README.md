@@ -85,6 +85,65 @@ You need Chrome version 114 or newer. To check, type `chrome://version` in the a
 
 ## 🚀 How to use
 
+### AR-Devs-SSO Google sign-in setup
+
+Authentication uses the ready-made public SSO service at [AR-Devs-SSO](https://github.com/syedabdullahzaidi786/AR-Devs-SSO), backed by Better Auth, Google SSO, Prisma, and Postgres.
+
+This repository is an integration, not a copy of the SSO backend. OAuth secrets and database credentials remain in the AR-Devs-SSO Vercel project.
+
+The live SSO URL is configured in [auth-config.js](extension/auth-config.js). The extension opens AR-Devs-SSO in a normal tab, the user signs in with Google, and the extension checks the SSO custom session endpoint:
+
+- `GET https://ar-devs-sso.vercel.app/api/auth/get-session`
+
+Important repository/API notes:
+
+- The README in AR-Devs-SSO documents older/example endpoint names. The source uses Better Auth's catch-all route under `src/app/api/auth/[...betterauth]/route.ts`.
+- Sign-in is initiated by the SSO web UI using Better Auth's social sign-in, not a dedicated `GET /api/auth/sign-in/google` in the source.
+- Sign-out is handled by Better Auth; `/api/auth/sign-out` may require the standard Better Auth POST flow.
+- The extension cannot safely treat its locally stored user object as proof of a live session; restore should verify `/api/auth/get-session`.
+
+#### Chrome extension session limitation
+
+Chrome MV3 session-cookie behavior must be tested in the installed extension. A normal-tab login and extension `fetch(..., { credentials: "include" })` are not guaranteed to share cookies depending on Chrome cookie partitioning, `SameSite`, extension-cookie policy, and Chrome/OS settings. If session verification remains `null`, the SSO service needs an explicit Chrome-extension bridge/authorization-code flow or bearer-token exchange; copying the session cookie or putting OAuth secrets in the extension is not recommended.
+
+#### To use the existing live SSO
+
+1. Confirm `https://ar-devs-sso.vercel.app` is deployed and Google sign-in works in a normal browser tab.
+2. Keep `ssoUrl` set to `https://ar-devs-sso.vercel.app` in [auth-config.js](extension/auth-config.js).
+3. Load/reload `extension/` in `chrome://extensions`.
+4. Open the side panel and click **Sign in with Google**.
+5. Complete Google sign-in in the tab opened by the extension.
+6. Return to the side panel. The extension polls `/api/auth/get-session` and opens the dashboard when SSO returns a user.
+
+#### Dashboard profile
+
+The dashboard header has a profile button. Opening it refreshes `GET https://ar-devs-sso.vercel.app/api/auth/get-session` and displays the SSO user fields:
+
+- name
+- email
+- profile image
+- experience level
+- access platform
+- primary purpose
+- onboarding status
+
+These values come from AR-Devs-SSO and are not maintained separately by the scraper extension. If a field is absent from the live SSO response, the profile shows "Not set".
+
+If Chrome does not return the live session to extension fetch:
+
+1. Add a Chrome-extension callback/bridge to the AR-Devs-SSO repository (for example, a short-lived one-time authorization code).
+2. Configure the bridge callback in Neon/SSO as appropriate.
+3. Have the bridge validate the Better Auth session server-side and return only a short-lived, revocable token to the extension.
+4. The extension stores that token and verifies it with SSO; do not expose Google or Better Auth secrets.
+
+#### Logout and session security
+
+- Logout uses the Better Auth sign-out operation in a temporary AR-Devs-SSO tab.
+- The extension then removes AR-Devs-SSO cookies visible to Chrome and removes its local cached SSO user.
+- The profile/dashboard is not opened from cached local user data; restore requires a live `get-session` response.
+- OAuth/database secrets are not stored in or read from the extension.
+- Only the required AR-Devs-SSO and Google profile-image hosts are granted; broad wildcard Vercel permissions should not be used for this integration.
+
 1. Go to [Google Maps](https://www.google.com/maps) and search for what you want, for example "dentists in Lahore".
 2. Click the extension icon. The side panel opens.
 3. Click **Scrape Google Maps**.

@@ -134,10 +134,11 @@
     /* Modern AR Developers shell */
     :root { --accent: #635bff; --accent-2: #22c55e; --ink: #111827; --surface: #ffffff; --backdrop: #eef2f7; }
     body { background: radial-gradient(circle at top right, rgba(99,91,255,.12), transparent 34%), var(--backdrop); font-family: Aptos, "Segoe UI", sans-serif; color: var(--ink); }
-    .topbar { height: 76px; background: rgba(12,18,36,.96); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,.08); }
-    .brand-mark { border-radius: 14px; background: #fff; box-shadow: 0 10px 28px rgba(0,0,0,.24); }
-    .brand h1 { font-size: 18px; }
-    .workspace { gap: 12px; padding: 14px; }
+    .topbar { height: 72px; padding:0 14px; background: rgba(12,18,36,.98); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .brand-mark { width:40px; height:40px; border-radius:12px; background:#fff; box-shadow: 0 10px 28px rgba(0,0,0,.24); }
+    .brand h1 { font-size:17px; }
+    .brand p { margin-top:3px; font-size:9px; }
+    .workspace { gap: 12px; padding: 14px; max-width: 980px; width:100%; margin:0 auto; }
     .card { border: 1px solid rgba(148,163,184,.22); border-radius: 14px; box-shadow: 0 10px 28px rgba(15,23,42,.07); }
     .control-card { background: rgba(255,255,255,.92); }
     .button { border-radius: 10px; font-family: inherit; }
@@ -153,19 +154,56 @@
     #progressWrap { height: 7px; }
     #progressBar { background: linear-gradient(90deg,#635bff,#22c55e,#f59e0b); background-size: 200% 100%; animation: progressGlow 1.6s linear infinite; }
     @keyframes progressGlow { to { background-position:-200% 0; } }
-    .top-actions { display:flex; gap:8px; align-items:center; }
-    .icon-button { width:34px; height:34px; border:1px solid rgba(255,255,255,.16); border-radius:9px; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+    .top-actions { display:flex; gap:7px; align-items:center; }
+    .top-actions #signedInName { max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .icon-button { width:34px; height:34px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.16); border-radius:10px; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; transition:.18s ease; }
+    .icon-button:hover { background:rgba(255,255,255,.16); transform:translateY(-1px); }
+    .icon-button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; }
+    #signOutButton { background:#dc2626; border-color:#ef4444; color:#fff; box-shadow:0 6px 16px rgba(220,38,38,.28); }
+    #signOutButton:hover { background:#b91c1c; border-color:#f87171; }
+    #signOutButton:focus-visible { outline:3px solid rgba(248,113,113,.42); outline-offset:2px; }
+    .logout-modal { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.58); backdrop-filter:blur(4px); }
+    .logout-modal[hidden] { display:none; }
+    .logout-dialog { width:min(360px,100%); padding:22px; border-radius:16px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.38); animation:modalIn .18s ease-out; }
+    @keyframes modalIn { from { opacity:0; transform:translateY(8px) scale(.98); } }
+    .logout-dialog h2 { margin:0 24px 22px; text-align:center; font-size:18px; line-height:1.35; }
+    .logout-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .logout-actions button { height:42px; border-radius:10px; font:800 13px Aptos,"Segoe UI",sans-serif; cursor:pointer; }
+    #logoutCancel { border:1px solid #dfe3ec; background:#fff; color:#4b5565; }
+    #logoutConfirm { border:0; background:#dc2626; color:#fff; box-shadow:0 7px 18px rgba(220,38,38,.22); }
+    #logoutCancel:hover { background:#f3f5f9; }
+    #logoutConfirm:hover { background:#b91c1c; }
+    body.dark .logout-dialog { background:#1f2937; color:#edf2f7; }
+    body.dark #logoutCancel { background:#111827; border-color:#374151; color:#edf2f7; }
+    .profile-panel { position:fixed; z-index:40; top:82px; right:12px; width:min(350px,calc(100% - 24px)); padding:16px; background:rgba(255,255,255,.98); border:1px solid #e5e9f2; border-radius:16px; box-shadow:0 22px 60px rgba(15,23,42,.28); animation:profileIn .18s ease-out; }
+    @keyframes profileIn { from { opacity:0; transform:translateY(-8px) scale(.98); } }
+    .profile-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+    .profile-panel-head h2 { margin:0; font-size:16px; }
+    .profile-source { color:#737b8c; font-size:10px; }
+    .profile-close { width:30px; height:30px; border:0; border-radius:8px; background:#eef1f7; cursor:pointer; }
+    .profile-user { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid #e5e9f2; }
+    .profile-avatar { width:44px; height:44px; flex:none; border-radius:12px; display:grid; place-items:center; overflow:hidden; background:#635bff; color:#fff; font-weight:800; font-size:18px; }
+    .profile-avatar img { width:100%; height:100%; object-fit:cover; }
+    .profile-user h3 { margin:0 0 3px; font-size:14px; }
+    .profile-user p { margin:0; color:#737b8c; font-size:11px; overflow-wrap:anywhere; }
+    .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .profile-field { min-width:0; padding:9px; border-radius:9px; background:#f7f8fc; }
+    .profile-field span { display:block; color:#737b8c; font-size:9px; text-transform:uppercase; letter-spacing:.5px; }
+    .profile-field strong { display:block; margin-top:4px; font-size:12px; overflow-wrap:anywhere; }
+    body.dark .profile-panel { background:#1f2937; border-color:#374151; }
+    body.dark .profile-field { background:#111827; }
+    body.dark .profile-close { background:#374151; color:#fff; }
     .powered { text-align:center; color:#8b93a7; font-size:10px; padding:2px 0 12px; letter-spacing:.3px; }
     .powered strong { color:#635bff; }
 
-    .welcome { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:24px; background:#0c1224; color:#fff; transition:.35s ease; }
+    .welcome { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:24px; background:radial-gradient(circle at 20% 20%,rgba(99,91,255,.35),transparent 30%),radial-gradient(circle at 80% 80%,rgba(34,197,94,.18),transparent 28%),#0c1224; color:#fff; transition:.35s ease; }
     .welcome.hidden { opacity:0; visibility:hidden; transform:scale(1.02); }
-    .welcome-inner { width:min(440px,100%); text-align:center; animation:welcomeIn .7s cubic-bezier(.2,.8,.2,1); }
+    .welcome-inner { width:min(420px,100%); text-align:center; padding:34px 28px 26px; border:1px solid rgba(255,255,255,.1); border-radius:24px; background:rgba(255,255,255,.055); backdrop-filter:blur(18px); box-shadow:0 28px 80px rgba(0,0,0,.35); animation:welcomeIn .7s cubic-bezier(.2,.8,.2,1); }
     @keyframes welcomeIn { from { opacity:0; transform:translateY(18px); } }
-    .welcome-logo { width:104px; height:104px; object-fit:cover; border-radius:24px; background:#fff; box-shadow:0 24px 60px rgba(99,91,255,.34); }
-    .welcome h2 { margin:22px 0 8px; font-size:28px; letter-spacing:-.5px; }
-    .welcome p { color:#adb5ca; line-height:1.55; margin:0 auto 22px; max-width:380px; }
-    .welcome-start { height:46px; border:0; border-radius:12px; padding:0 24px; background:linear-gradient(135deg,#635bff,#8b5cf6); color:#fff; font:800 13px Aptos,"Segoe UI",sans-serif; cursor:pointer; box-shadow:0 14px 32px rgba(99,91,255,.35); }
+    .welcome-logo { width:92px; height:92px; object-fit:cover; border-radius:22px; background:#fff; box-shadow:0 20px 50px rgba(99,91,255,.38); }
+    .welcome h2 { margin:20px 0 8px; font-size:27px; letter-spacing:-.5px; }
+    .welcome p { color:#adb5ca; line-height:1.55; margin:0 auto 20px; max-width:350px; }
+    .welcome-start { height:48px; width:100%; border:0; border-radius:12px; padding:0 18px; background:linear-gradient(135deg,#635bff,#8b5cf6); color:#fff; font:800 13px Aptos,"Segoe UI",sans-serif; cursor:pointer; box-shadow:0 14px 32px rgba(99,91,255,.35); }
     .welcome-loading { display:flex; justify-content:center; gap:6px; margin:18px 0 0; }
     .welcome-loading i { width:7px; height:7px; border-radius:50%; background:#8b93ff; animation:bounce .8s infinite alternate; }
     .welcome-loading i:nth-child(2){animation-delay:.15s}.welcome-loading i:nth-child(3){animation-delay:.3s}
@@ -178,11 +216,21 @@
     body.dark th { background:#182230; color:#b7c0d1; }
     body.dark td { color:#dce3ef; }
     body.dark tbody tr:hover td { background:#263244; }
-    @media (max-width:390px) { .stats{grid-template-columns:repeat(2,1fr)} .actions{grid-template-columns:1fr auto auto} }
+    @media (max-width:390px) {
+      .topbar { padding:0 10px; }
+      .top-actions #signedInName { display:none; }
+      .brand h1 { font-size:15px; }
+      .brand p { letter-spacing:.8px; }
+      .workspace { padding:10px; }
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .actions{grid-template-columns:1fr auto auto}
+      .welcome { padding:16px; }
+      .welcome-inner { padding:28px 20px 22px; }
+    }
   </style>
 </head>
 <body>
-  <main class="app">
+  <main id="dashboard" class="app" hidden>
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark"><img src="logo.webp" alt="AR Map Scraper"></div>
@@ -191,8 +239,42 @@
           <p>Business intelligence tool</p>
         </div>
       </div>
-      <div class="top-actions"><div class="live-dot">Ready</div><button id="themeToggle" class="icon-button" title="Toggle theme" aria-label="Toggle theme">◐</button></div>
+      <div class="top-actions">
+        <div id="signedInName" class="live-dot">Ready</div>
+        <button id="profileButton" class="icon-button" title="Open profile" aria-label="Open profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6"/></svg>
+        </button>
+        <button id="themeToggle" class="icon-button" title="Toggle theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>
+        </button>
+        <button id="signOutButton" class="icon-button" title="Sign out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg>
+        </button>
+      </div>
     </header>
+
+    <section id="profilePanel" class="profile-panel" hidden aria-label="AR-Devs-SSO profile">
+      <div class="profile-panel-head">
+        <div>
+          <h2>Profile</h2>
+          <div class="profile-source">Fetched from AR-Devs-SSO</div>
+        </div>
+        <button id="profileClose" class="profile-close" title="Close profile" aria-label="Close profile">×</button>
+      </div>
+      <div class="profile-user">
+        <div id="profileAvatar" class="profile-avatar">?</div>
+        <div>
+          <h3 id="profileName">-</h3>
+          <p id="profileEmail">-</p>
+        </div>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-field"><span>Experience</span><strong id="profileExperience">Not set</strong></div>
+        <div class="profile-field"><span>Platform</span><strong id="profilePlatform">Not set</strong></div>
+        <div class="profile-field"><span>Primary purpose</span><strong id="profilePurpose">Not set</strong></div>
+        <div class="profile-field"><span>Onboarding</span><strong id="profileOnboarding">Not set</strong></div>
+      </div>
+    </section>
 
     <div class="workspace">
       <section class="card control-card">
@@ -247,15 +329,28 @@
     <footer class="powered">Powered By: <strong>AR Developers</strong></footer>
   </main>
 
+  <section id="logoutModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" hidden>
+    <div class="logout-dialog">
+      <h2 id="logoutTitle">Are You Sure You Want to Logout?</h2>
+      <div class="logout-actions">
+        <button id="logoutCancel" type="button">Cancel</button>
+        <button id="logoutConfirm" type="button">Logout</button>
+      </div>
+    </div>
+  </section>
+
   <section id="welcomePage" class="welcome" aria-label="Welcome">
     <div class="welcome-inner">
       <img class="welcome-logo" src="logo.webp" alt="AR Map Scraper">
       <h2>AR Map Scraper</h2>
-      <p>Turn Google Maps search results into structured business leads with powerful filters and flexible exports.</p>
-      <button id="welcomeStart" class="welcome-start">Open Dashboard <span id="welcomeCountdown">(10s)</span></button>
+      <p>Sign-In With AR-Devs-SSO to access your AR Map Scraper dashboard.</p>
+      <button id="googleSignIn" class="welcome-start">Sign-In With AR-Devs-SSO</button>
+      <p id="authStatus" style="min-height:20px;margin-top:16px"></p>
       <div class="welcome-loading" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </section>
+  <script src="auth-config.js"></script>
+  <script src="auth.js"></script>
   <script src="logic.js"></script>
   <script src="sidepanel.js"></script>
 </body>

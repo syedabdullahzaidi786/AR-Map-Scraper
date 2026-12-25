@@ -60,24 +60,6 @@ function init() {
 }
 
 function setupWelcomeAndTools() {
-    var welcome = document.getElementById('welcomePage');
-    var start = document.getElementById('welcomeStart');
-    var countdown = document.getElementById('welcomeCountdown');
-    var seconds = 10;
-    var timer = null;
-
-    var closeWelcome = function () {
-        if (timer) clearInterval(timer);
-        if (welcome) welcome.classList.add('hidden');
-    };
-
-    if (start) start.addEventListener('click', closeWelcome);
-    timer = setInterval(function () {
-        seconds--;
-        if (countdown) countdown.textContent = '(' + seconds + 's)';
-        if (seconds <= 0) closeWelcome();
-    }, 1000);
-
     var themeToggle = document.getElementById('themeToggle');
     if (themeToggle) themeToggle.addEventListener('click', function () { document.body.classList.toggle('dark'); });
 
